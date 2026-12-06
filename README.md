@@ -4,11 +4,25 @@ Official PyTorch implementation of **RFGAN** for aerial image semantic segmentat
 
 > Zhen Wang, Buhong Wang, Chuanlei Zhang, Yaohui Liu and Jianxin Guo. **Robust Feature-Guided Generative Adversarial Network for Aerial Image Semantic Segmentation against Backdoor Attacks**. Remote Sensing, 15, 2580, 2023.
 
-[Overview](#overview) | [Method](#method) | [Installation](#installation) | [Data Preparation](#data-preparation) | [Training](#training) | [Evaluation](#evaluation) | [Inference](#inference) | [Repository Structure](#repository-structure) | [Validation](#validation) | [Reported Results](#reported-results) | [Citation](#citation) | [License](#license)
+[Overview](#overview) | [Demo](#interactive-demo) | [Method](#method) | [Installation](#installation) | [Data Preparation](#data-preparation) | [Training](#training) | [Evaluation](#evaluation) | [Inference](#inference) | [Repository Structure](#repository-structure) | [Validation](#validation) | [Reported Results](#reported-results) | [Citation](#citation) | [License](#license)
 
 ## Overview
 
 RFGAN uses robust global and edge features to guide image restoration and semantic segmentation.
+
+### Interactive demo
+
+Run a synthetic demonstration without datasets or pretrained weights:
+
+```bash
+python demo.py
+```
+
+Open `outputs/demo/index.html` for interactive controls. See [DEMO.md](DEMO.md) for installation, configuration and output details. A ready-made [offline report](demo.html) can be downloaded and opened locally.
+
+![RFGAN synthetic demo preview](demo_preview.png)
+
+This example runs the repository model with synthetic demo settings; it does not report real-data accuracy or robustness.
 
 ## Method
 
