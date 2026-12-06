@@ -2,7 +2,7 @@
 
 Official PyTorch implementation of **RFGAN** for aerial image semantic segmentation against backdoor attacks.
 
-> Zhen Wang, Buhong Wang, Chuanlei Zhang, Yaohui Liu and Jianxin Guo. **Robust Feature-Guided Generative Adversarial Network for Aerial Image Semantic Segmentation against Backdoor Attacks**. Remote Sensing, 15, 2580, 2023. [Paper](https://doi.org/10.3390/rs15102580).
+> Zhen Wang, Buhong Wang, Chuanlei Zhang, Yaohui Liu and Jianxin Guo. **Robust Feature-Guided Generative Adversarial Network for Aerial Image Semantic Segmentation against Backdoor Attacks**. Remote Sensing, 15, 2580, 2023.
 
 [Overview](#overview) | [Method](#method) | [Installation](#installation) | [Data Preparation](#data-preparation) | [Training](#training) | [Evaluation](#evaluation) | [Inference](#inference) | [Repository Structure](#repository-structure) | [Validation](#validation) | [Reported Results](#reported-results) | [Citation](#citation) | [License](#license)
 
