@@ -3,6 +3,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 import torch
+from gpu_runtime import Precision, floats, require_device
 from torch.utils.data import DataLoader
 from model import RFGAN
 from losses import losses
@@ -30,6 +31,7 @@ def main():
     t.add_argument('--epochs',type=int,default=1000);t.add_argument('--batch-size',type=int,default=16)
     t.add_argument('--lr',type=float,default=.005);t.add_argument('--seed',type=int,default=42)
     t.add_argument('--resume')
+    t.add_argument('--precision',choices=['fp32','fp16','bf16'],default='fp32')
     e=sub.add_parser('evaluate');e.add_argument('--manifest',required=True)
     q=sub.add_parser('predict');q.add_argument('--image',required=True)
     for command in (e,q):command.add_argument('--checkpoint',required=True);command.add_argument('--output',required=True)
@@ -39,6 +41,11 @@ def main():
     a=p.parse_args()
     if a.classes<2 or a.channels<4 or a.channels%4 or a.size<16:raise ValueError('classes>=2, channels multiple of 4, size>=16 required')
     torch.set_num_threads(min(torch.get_num_threads(),4))
+    a.device=str(require_device(a.device))
+    if a.task=='train':
+        random.seed(a.seed);np.random.seed(a.seed);torch.manual_seed(a.seed)
+        if torch.cuda.is_available():torch.cuda.manual_seed_all(a.seed)
+    precision=Precision(a.device,getattr(a,'precision','fp32'))
     net=RFGAN(a.classes,a.channels).to(a.device)
     if a.task=='train':
         if min(a.epochs,a.batch_size,a.lr)<=0:raise ValueError('Invalid positive training argument')
@@ -50,22 +57,24 @@ def main():
         if a.resume:
             saved=checkpoint(a.resume)
             if saved['config']!=config or saved['train']!=train or saved['val']!=val:raise ValueError('Resume data or config changed')
-            net.load_state_dict(saved['model']);opt.load_state_dict(saved['optimizer']);start=saved['epoch'];best=saved['best'];torch.set_rng_state(saved['rng'])
+            net.load_state_dict(saved['model']);opt.load_state_dict(saved['optimizer']);start=saved['epoch'];best=saved['best'];torch.set_rng_state(saved['rng'].cpu());precision.restore(saved)
+            if torch.cuda.is_available() and saved.get('cuda_rng') is not None:torch.cuda.set_rng_state_all([s.cpu() for s in saved['cuda_rng']])
         for epoch in range(start,a.epochs):
             net.train();total=0
             # Use a seeded generator so each epoch's order is reproducible on resume.
             loader=DataLoader(SegData(train,a.size,a.classes),batch_size=a.batch_size,shuffle=True,generator=torch.Generator().manual_seed(a.seed+epoch))
             for x,y in loader:
                 x=x.to(a.device);y=y.to(a.device);opt.zero_grad()
-                result=net(x);loss,parts=losses(result,x,y)
+                with precision.autocast():result=net(x)
+                loss,parts=losses(floats(result),x,y)
                 if not torch.isfinite(loss):raise RuntimeError('Nonfinite loss')
-                loss.backward();opt.step();total+=float(loss.detach())
+                precision.backward_step(loss,opt,net.parameters(),5.);total+=float(loss.detach())
             # Poly LR; schedule length changes on resume if --epochs changes.
             metric=evaluate(net,val,a.size,a.classes,a.device)
             improved=metric['mIoU']>best;best=max(best,metric['mIoU'])
             report={'epoch':epoch+1,'train_loss_sum':total,'validation':metric}
             print(json.dumps(report));(out/'history.jsonl').open('a',encoding='utf8').write(json.dumps(report)+'\n')
-            saved={'model':net.state_dict(),'optimizer':opt.state_dict(),'epoch':epoch+1,'best':best,'config':config,'train':train,'val':val,'rng':torch.get_rng_state()}
+            saved={'model':net.state_dict(),'optimizer':opt.state_dict(),'epoch':epoch+1,'best':best,'config':config,'train':train,'val':val,'rng':torch.get_rng_state(),'cuda_rng':torch.cuda.get_rng_state_all() if torch.cuda.is_available() else None,**precision.state()}
             torch.save(saved,out/'last.pt')
             if improved:torch.save(saved,out/'best.pt')
     else:

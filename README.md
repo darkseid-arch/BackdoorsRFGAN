@@ -34,6 +34,10 @@ This example runs the repository model with synthetic demo settings; it does not
 
 See [IMPLEMENTATION.md](IMPLEMENTATION.md) for module behavior and release configuration.
 
+## GPU training and validation
+
+See [GPU.md](GPU.md) for CUDA wheel installation, device diagnostics, dataset requirements, smaller-batch starting profiles, training/validation commands and memory troubleshooting. The shared entry points are `python gpu.py doctor`, `python gpu.py train ...` and `python gpu.py validate ...`. This GPU update was statically reviewed; no local model training or GPU execution was performed.
+
 ## Installation
 
 Python 3.10+ and PyTorch 2.x recommended. Use a PyTorch build appropriate for your hardware.

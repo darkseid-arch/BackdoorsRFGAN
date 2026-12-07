@@ -1,0 +1,5 @@
+# Install the CUDA PyTorch wheel first; see GPU.md.
+-r requirements.txt
+torch==2.5.1
+torchvision==0.20.1
+numpy==1.26.4

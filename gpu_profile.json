@@ -1,0 +1,31 @@
+{
+  "commands": {
+    "train": [
+      "run.py",
+      "train",
+      "--batch-size",
+      "2",
+      "--size",
+      "256"
+    ],
+    "validate": [
+      "run.py",
+      "evaluate",
+      "--size",
+      "256"
+    ],
+    "predict": [
+      "run.py",
+      "predict",
+      "--size",
+      "256"
+    ]
+  },
+  "batch": 2,
+  "size": 256,
+  "repository": "BackdoorsRFGAN",
+  "status": "Static review only; GPU/model execution was not performed for this update.",
+  "default_device": "cuda:0",
+  "precision_default": "fp32",
+  "full_model": true
+}
